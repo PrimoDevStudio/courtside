@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Exceptions\BookingRefused;
+use App\Models\Block;
+use App\Models\Booking;
+use App\Models\Facility;
+use App\Models\Resource;
+use App\Models\User;
+use App\Services\Availability;
+use App\Services\BookingService;
+use Illuminate\Support\Carbon;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+#[Layout('layouts.admin')]
+class Schedule extends Component
+{
+    #[Url(as: 'f')]
+    public ?int $facilityId = null;
+
+    #[Url(as: 'd')]
+    public string $date = '';
+
+    /** The cell the admin clicked: "resourceId|H:i". */
+    public ?string $cell = null;
+
+    public ?int $bookingId = null;
+
+    public ?int $memberId = null;
+
+    public string $label = '';
+
+    public string $blockReason = 'Maintenance';
+
+    public int $blockSlots = 1;
+
+    public ?string $error = null;
+
+    public ?string $notice = null;
+
+    public function mount(): void
+    {
+        $this->facilityId ??= Facility::orderBy('sort')->value('id');
+        $this->date = $this->date ?: today()->toDateString();
+    }
+
+    public function shiftDay(int $days): void
+    {
+        $this->date = Carbon::parse($this->date)->addDays($days)->toDateString();
+        $this->closePanel();
+    }
+
+    public function today(): void
+    {
+        $this->date = today()->toDateString();
+        $this->closePanel();
+    }
+
+    public function openCell(int $resourceId, string $time): void
+    {
+        $this->closePanel();
+        $this->cell = $resourceId.'|'.$time;
+    }
+
+    public function openBooking(int $id): void
+    {
+        $this->closePanel();
+        $this->bookingId = $id;
+    }
+
+    public function closePanel(): void
+    {
+        $this->cell = null;
+        $this->bookingId = null;
+        $this->memberId = null;
+        $this->label = '';
+        $this->error = null;
+    }
+
+    public function bookForMember(BookingService $bookings): void
+    {
+        [$resourceId, $time] = explode('|', (string) $this->cell);
+        $resource = Resource::findOrFail($resourceId);
+
+        // Admin bookings without a member (squad sessions, lessons) are held by the admin.
+        $member = $this->memberId ? User::findOrFail($this->memberId) : auth()->user();
+
+        try {
+            $bookings->book($member, $resource, Carbon::parse($this->date.' '.$time), $this->label ?: null);
+            $this->notice = "Booked {$resource->name} at {$time} for ".($this->label ?: $member->name).'.';
+            $this->closePanel();
+        } catch (BookingRefused $e) {
+            $this->error = $e->getMessage();
+        }
+    }
+
+    public function block(): void
+    {
+        [$resourceId, $time] = explode('|', (string) $this->cell);
+        $resource = Resource::with('facility')->findOrFail($resourceId);
+        $start = Carbon::parse($this->date.' '.$time);
+        $step = $resource->facility->slot_minutes + $resource->facility->buffer_minutes;
+
+        Block::create([
+            'resource_id' => $resource->id,
+            'starts_at' => $start,
+            'ends_at' => $start->copy()->addMinutes($step * max(1, $this->blockSlots) - $resource->facility->buffer_minutes),
+            'reason' => $this->blockReason ?: 'Closed',
+            'created_by' => auth()->id(),
+        ]);
+
+        $this->notice = "{$resource->name} blocked from {$time}.";
+        $this->closePanel();
+    }
+
+    public function unblock(int $id): void
+    {
+        Block::findOrFail($id)->delete();
+        $this->notice = 'Block removed.';
+    }
+
+    public function cancelBooking(BookingService $bookings): void
+    {
+        $booking = Booking::findOrFail($this->bookingId);
+        $bookings->cancel($booking, auth()->user());
+        $this->notice = 'Booking cancelled. The member has been freed up and the waitlist notified.';
+        $this->closePanel();
+    }
+
+    public function markNoShow(BookingService $bookings): void
+    {
+        $bookings->markNoShow(Booking::findOrFail($this->bookingId));
+        $this->notice = 'Marked as a no-show.';
+        $this->closePanel();
+    }
+
+    public function render(Availability $availability)
+    {
+        $facility = Facility::with('openingHours')->findOrFail($this->facilityId);
+        $day = Carbon::parse($this->date);
+        $grid = $availability->grid($facility, $day);
+
+        $dayBookings = Booking::confirmed()->whereIn('resource_id', $grid['resources']->pluck('id'))
+            ->whereDate('starts_at', $day)->count();
+
+        $selected = $this->bookingId ? Booking::with(['user.unit', 'resource'])->find($this->bookingId) : null;
+        $cellResource = $this->cell ? Resource::find(explode('|', $this->cell)[0]) : null;
+
+        return view('livewire.admin.schedule', [
+            'facility' => $facility,
+            'facilities' => Facility::orderBy('sort')->get(),
+            'grid' => $grid,
+            'day' => $day,
+            'dayBookings' => $dayBookings,
+            'selected' => $selected,
+            'cellResource' => $cellResource,
+            'cellTime' => $this->cell ? explode('|', $this->cell)[1] : null,
+            'members' => $this->cell ? User::with('unit')->where('role', 'member')->orderBy('name')->get() : collect(),
+        ])->title('Schedule');
+    }
+}
