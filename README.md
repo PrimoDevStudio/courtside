@@ -111,9 +111,9 @@ Point a cron entry at the scheduler and keep a queue worker running, as with any
 
 ### Docker and Railway
 
-The `Dockerfile` builds a single container (FrankenPHP, SQLite) that runs migrations on start and keeps the scheduler going inside the container. On [Railway](https://railway.com), `railway.json` sets the build and health check:
+The `Dockerfile` builds a single container (FrankenPHP, SQLite) that runs migrations on start and keeps the scheduler going inside the container. To run it on [Railway](https://railway.com):
 
-1. New service from this repo.
+1. New service from this repo. It builds from the `Dockerfile`; set the health check path to `/up`.
 2. Add a volume mounted at `/data` (the SQLite database lives there).
 3. Set `APP_KEY` (from `php artisan key:generate --show`) and `APP_URL`.
 4. Generate a domain or add your own.
