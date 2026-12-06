@@ -4,13 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
 <body class="bg-white">
     <div class="mx-auto min-h-screen max-w-md flex flex-col">
         <header class="flex items-center justify-between px-5 pt-5 pb-3">
-            <a href="{{ route('book') }}" class="font-display text-lg font-bold text-club">{{ config('app.name') }}</a>
+            <a href="{{ route('book') }}" class="font-display text-lg font-bold text-club inline-flex items-center gap-2"><img src="/favicon.svg" alt="" class="w-7 h-7">{{ config('app.name') }}</a>
             <div class="flex items-center gap-3 text-sm text-muted">
                 <span>{{ auth()->user()->unit?->name ? 'Unit '.auth()->user()->unit->name : auth()->user()->name }}</span>
                 @if (auth()->user()->isAdmin())

@@ -1,4 +1,9 @@
-# Courtside
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
+    <img src="docs/logo/logo-light.svg" alt="Courtside" height="48">
+  </picture>
+</h1>
 
 Self-hosted booking for shared pools, squash and tennis courts, padel and meeting rooms. Built for residential estates, small clubs and community schemes that currently run bookings through a group chat or a spreadsheet.
 
