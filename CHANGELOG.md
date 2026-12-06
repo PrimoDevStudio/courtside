@@ -14,3 +14,4 @@ First release.
 - Booking rules and opening hours editor
 - Member invites by email, units shared by households
 - CSV export
+- Docker image (FrankenPHP, SQLite) and Railway config, with a demo mode that shows the demo logins and resets nightly
