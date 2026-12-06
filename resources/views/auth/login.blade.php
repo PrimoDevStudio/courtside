@@ -3,6 +3,12 @@
 @section('content')
 <form method="POST" action="{{ url('/login') }}" class="flex flex-col gap-4">
     @csrf
+    @if (config('app.demo'))
+        <div class="rounded-lg bg-club-soft px-3.5 py-3 text-sm">
+            <p class="font-semibold">This is a public demo. Data resets every night.</p>
+            <p class="mt-1">Admin: <span class="font-mono">admin@example.com</span>, member: <span class="font-mono">member@example.com</span>. Password <span class="font-mono">password</span> for both.</p>
+        </div>
+    @endif
     <div class="flex flex-col gap-1.5">
         <label for="email" class="label">Email</label>
         <input id="email" name="email" type="email" value="{{ old('email') }}" class="input" autocomplete="email" required autofocus>

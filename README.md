@@ -109,6 +109,17 @@ Point a cron entry at the scheduler and keep a queue worker running, as with any
 * * * * * cd /path/to/courtside && php artisan schedule:run >> /dev/null 2>&1
 ```
 
+### Docker and Railway
+
+The `Dockerfile` builds a single container (FrankenPHP, SQLite) that runs migrations on start and keeps the scheduler going inside the container. On [Railway](https://railway.com), `railway.json` sets the build and health check:
+
+1. New service from this repo.
+2. Add a volume mounted at `/data` (the SQLite database lives there).
+3. Set `APP_KEY` (from `php artisan key:generate --show`) and `APP_URL`.
+4. Generate a domain or add your own.
+
+Set `DEMO_MODE=true` for a public demo: the login page shows the demo accounts, and the data is wiped and reseeded on every start and at 03:00 each night. Outgoing mail goes to the log in the container, so invites and reset emails never leave it.
+
 ## Tests
 
 ```bash
