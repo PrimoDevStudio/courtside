@@ -12,6 +12,7 @@ use App\Models\WaitlistEntry;
 use App\Services\Availability;
 use App\Services\BookingService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -38,13 +39,15 @@ class Schedule extends Component
 
     public int $blockSlots = 1;
 
+    public int $blockWeeks = 1;
+
     public ?string $error = null;
 
     public ?string $notice = null;
 
     public function mount(): void
     {
-        $this->facilityId ??= Facility::orderBy('sort')->value('id');
+        $this->facilityId ??= Facility::active()->value('id');
         $this->date = $this->date ?: today()->toDateString();
     }
 
@@ -100,27 +103,60 @@ class Schedule extends Component
 
     public function block(): void
     {
+        $this->validate([
+            'blockSlots' => 'required|integer|min:1|max:30',
+            'blockWeeks' => 'required|integer|min:1|max:52',
+            'blockReason' => 'nullable|string|max:40',
+        ]);
+
         [$resourceId, $time] = explode('|', (string) $this->cell);
         $resource = Resource::with('facility')->findOrFail($resourceId);
         $start = Carbon::parse($this->date.' '.$time);
         $step = $resource->facility->slot_minutes + $resource->facility->buffer_minutes;
+        $length = $step * $this->blockSlots - $resource->facility->buffer_minutes;
+        $series = $this->blockWeeks > 1 ? (string) Str::uuid() : null;
+        $overlapping = 0;
 
-        Block::create([
-            'resource_id' => $resource->id,
-            'starts_at' => $start,
-            'ends_at' => $start->copy()->addMinutes($step * max(1, $this->blockSlots) - $resource->facility->buffer_minutes),
-            'reason' => $this->blockReason ?: 'Closed',
-            'created_by' => auth()->id(),
-        ]);
+        foreach (range(0, $this->blockWeeks - 1) as $week) {
+            $from = $start->copy()->addWeeks($week);
+            $to = $from->copy()->addMinutes($length);
 
-        $this->notice = "{$resource->name} blocked from {$time}.";
+            Block::create([
+                'resource_id' => $resource->id,
+                'starts_at' => $from,
+                'ends_at' => $to,
+                'reason' => $this->blockReason ?: 'Closed',
+                'series' => $series,
+                'created_by' => auth()->id(),
+            ]);
+
+            $overlapping += Booking::confirmed()->where('resource_id', $resource->id)
+                ->where('starts_at', '<', $to)->where('ends_at', '>', $from)->count();
+        }
+
+        $this->notice = $this->blockWeeks > 1
+            ? "{$resource->name} closed from {$time} every {$start->format('l')} for {$this->blockWeeks} weeks."
+            : "{$resource->name} closed from {$time}.";
+
+        if ($overlapping) {
+            $this->notice .= " {$overlapping} existing ".Str::plural('booking', $overlapping).' overlap and were kept; cancel them from the schedule if needed.';
+        }
+
         $this->closePanel();
+        $this->blockWeeks = 1;
     }
 
     public function unblock(int $id): void
     {
         Block::findOrFail($id)->delete();
-        $this->notice = 'Block removed.';
+        $this->notice = 'Reopened.';
+    }
+
+    public function unblockSeries(int $id): void
+    {
+        $block = Block::findOrFail($id);
+        $removed = Block::where('series', $block->series)->where('starts_at', '>=', $block->starts_at)->delete();
+        $this->notice = "Reopened this and the following {$removed} ".Str::plural('week', $removed).'.';
     }
 
     public function cancelBooking(BookingService $bookings): void
@@ -140,7 +176,11 @@ class Schedule extends Component
 
     public function render(Availability $availability)
     {
-        $facility = Facility::with('openingHours')->findOrFail($this->facilityId);
+        if (! $this->facilityId) {
+            return view('livewire.empty-facilities', ['admin' => true])->title('Schedule');
+        }
+
+        $facility = Facility::active()->with('openingHours')->findOrFail($this->facilityId);
         $day = Carbon::parse($this->date);
         $grid = $availability->grid($facility, $day);
 
@@ -166,7 +206,7 @@ class Schedule extends Component
 
         return view('livewire.admin.schedule', [
             'facility' => $facility,
-            'facilities' => Facility::orderBy('sort')->get(),
+            'facilities' => Facility::active()->get(),
             'grid' => $grid,
             'day' => $day,
             'dayBookings' => $dayBookings,

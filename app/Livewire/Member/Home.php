@@ -50,8 +50,8 @@ class Home extends Component
         $offers = $user->waitlistEntries()->where('status', WaitlistEntry::OFFERED)
             ->where('offer_expires_at', '>', now())->count();
 
-        $facilities = Facility::with(['openingHours', 'resources' => fn ($q) => $q->where('active', true)])
-            ->orderBy('sort')->get()
+        $facilities = Facility::active()->with(['openingHours', 'resources' => fn ($q) => $q->where('active', true)])
+            ->get()
             ->map(function (Facility $facility) use ($availability, $user) {
                 $grid = $availability->grid($facility, today(), $user);
                 $free = 0;

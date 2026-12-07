@@ -50,7 +50,11 @@ Before writing any code I read through club and estate managers' complaints abou
 - Close courts over one or more slots for classes, coaching or maintenance; the reason is shown to members on the grid
 - Cancel without penalising the member, mark no-shows
 - Edit slot length, changeover gaps, booking window, limits, peak hours, no-show rules and opening hours per facility
-- Invite members by email; members belong to a unit so the schedule shows who is who
+- Add facilities and their lanes, courts or rooms, reorder them, take one out of use or archive a whole facility
+- Weekly closures for classes and coaching, reopened one week at a time or all together
+- Invite members by email or paste a list from a spreadsheet; members belong to a unit so the schedule shows who is who
+- Estate name, contact details, house rules and reminder timing edited in the app
+- Reminder email before each booking, at a time you choose
 - CSV export
 
 ## How double bookings are prevented
@@ -69,7 +73,7 @@ app/
     Admin/Schedule.php, Admin/Rules.php, Admin/Members.php
 ```
 
-## Quick start
+## Try it
 
 Requirements: PHP 8.3+, Composer, Node 20+.
 
@@ -80,17 +84,36 @@ composer setup
 php artisan serve
 ```
 
-`composer setup` installs dependencies, creates `.env`, sets up a SQLite database with demo data and builds the front end.
+`composer setup` installs dependencies, creates `.env`, builds the front end and loads a demo estate with a pool, squash and tennis, fifteen residents and a few weeks of bookings. Log in as `member@example.com` or `admin@example.com`, password `password`.
 
-Demo logins (password `password` for both):
-
-- Member: `member@example.com`
-- Admin: `admin@example.com`
-
-For waitlist offers to expire and emails to send, run these alongside the web server:
+## Run it for your estate or club
 
 ```bash
-php artisan schedule:work
+git clone https://github.com/primodevstudio/courtside.git
+cd courtside
+composer install && npm install && npm run build
+cp .env.example .env && php artisan key:generate
+php artisan courtside:install
+```
+
+`courtside:install` creates an empty database and asks for your estate name and the first admin's login. No demo data is loaded. Then, in the app:
+
+1. **Admin > Facilities**: add each facility (Pool, Squash, Padel, Meeting room), how many lanes, courts or rooms it has, the slot length, opening hours and fair-use rules.
+2. **Admin > Settings**: contact email, phone, office hours and house rules for the footer, and when reminder emails go out.
+3. **Admin > Members**: invite residents one by one or paste a list from a spreadsheet (name, email, unit). Each gets an email to choose a password.
+4. **Admin > Schedule**: put regular classes and coaching in as weekly closures so members can see them.
+
+Mail needs to work for invites, confirmations, reminders and waitlist offers. Set the `MAIL_*` variables for your provider (SMTP, Postmark, Resend, SES or anything Laravel supports).
+
+Keep the scheduler running; it expires waitlist offers and sends reminders:
+
+```
+* * * * * cd /path/to/courtside && php artisan schedule:run >> /dev/null 2>&1
+```
+
+and a queue worker if `QUEUE_CONNECTION` is not `sync`:
+
+```bash
 php artisan queue:work
 ```
 
@@ -98,33 +121,40 @@ php artisan queue:work
 
 | Variable | Purpose |
 |---|---|
-| `APP_NAME` | Shown in the browser title and emails |
-| `APP_TIMEZONE` | Local time for the facility, e.g. `Europe/London`. All slots use it. |
-| `COURTSIDE_SITE_NAME` | Your estate or club name, shown in the admin sidebar and emails |
+| `APP_URL` | The address members use. Links in emails point here. |
+| `APP_TIMEZONE` | Local time for your facilities, e.g. `Europe/London`. All slots use it. |
+| `COURTSIDE_SITE_NAME` | Default estate name before it is set under Admin > Settings |
 | `DB_*` | SQLite by default. MySQL, MariaDB and Postgres work too. |
-| `MAIL_*` | Any Laravel mail driver for confirmations, invites and waitlist offers |
-| `QUEUE_CONNECTION` | `database` by default |
+| `MAIL_*` | Any Laravel mail driver |
+| `QUEUE_CONNECTION` | `database` by default; `sync` sends mail during the request |
+| `PASSWORD_LINK_MINUTES` | How long invite and reset links work. 4320 (three days) by default. |
 
-Per-facility rules are edited in the app under Booking rules.
+Everything else (facilities, rules, hours, contact details, reminders) is edited in the app.
 
-## Production
+## Docker and Railway
 
-Point a cron entry at the scheduler and keep a queue worker running, as with any Laravel app:
+The `Dockerfile` builds a single container (FrankenPHP, SQLite) that runs migrations on start and keeps the scheduler going inside the container.
 
+```bash
+docker build -t courtside .
+docker run -p 8080:8080 -v courtside-data:/data \
+  -e APP_KEY=base64:... -e APP_URL=http://localhost:8080 \
+  -e COURTSIDE_SITE_NAME="Harbour View" \
+  -e COURTSIDE_ADMIN_EMAIL=office@harbourview.test \
+  -e COURTSIDE_ADMIN_PASSWORD=choose-a-long-one \
+  courtside
 ```
-* * * * * cd /path/to/courtside && php artisan schedule:run >> /dev/null 2>&1
-```
 
-### Docker and Railway
+On first start the `COURTSIDE_ADMIN_*` variables create the admin account; after that they are ignored. Leave out the password to have one generated and printed in the logs.
 
-The `Dockerfile` builds a single container (FrankenPHP, SQLite) that runs migrations on start and keeps the scheduler going inside the container. To run it on [Railway](https://railway.com):
+To run it on [Railway](https://railway.com):
 
 1. New service from this repo. It builds from the `Dockerfile`; set the health check path to `/up`.
 2. Add a volume mounted at `/data` (the SQLite database lives there).
-3. Set `APP_KEY` (from `php artisan key:generate --show`) and `APP_URL`.
+3. Set `APP_KEY` (from `php artisan key:generate --show`), `APP_URL`, `APP_TIMEZONE`, the `COURTSIDE_ADMIN_*` variables and your `MAIL_*` settings.
 4. Generate a domain or add your own.
 
-Set `DEMO_MODE=true` for a public demo: visitors go straight in as the demo resident, the login page offers one-click entry as a resident or the estate office, a header link switches between the two, and the data is wiped and reseeded on every start and at 03:00 each night. Outgoing mail goes to the log in the container, so invites and reset emails never leave it.
+Set `DEMO_MODE=true` for a public demo instead: visitors go straight in as the demo resident, the login page offers one-click entry as a resident or the estate office, a header link switches between the two, and the data is wiped and reseeded on every start and at 03:00 each night. Keep the default `MAIL_MAILER=log` for a demo so nothing leaves the container.
 
 ## Tests
 
@@ -137,11 +167,9 @@ The suite covers each booking rule, double-booking at the database level, free a
 
 ## Roadmap
 
-- Reminder emails the evening before
-- Recurring bookings for admins (weekly squad sessions)
+- Recurring bookings for admins (weekly squad sessions held by a member)
 - Optional payments through [Settle](https://github.com/primodevstudio/settle)
 - Week view on the admin schedule
-- Docker Compose file
 
 ## Licence
 

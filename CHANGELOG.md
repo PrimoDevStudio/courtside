@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0 - 2026-12-07
+
+Ready for a real estate or club, not just the demo.
+
+- `php artisan courtside:install` sets up an empty database and the first admin; Docker does the same from `COURTSIDE_ADMIN_*` variables
+- Admin > Facilities: add facilities, add, rename, switch off or remove lanes and courts, reorder, archive and restore; booking rules and opening hours live here now
+- Admin > Settings: estate name, contact email, phone, office hours and house rules, shown in the footer and emails
+- Weekly closures for classes and coaching, up to a year ahead, reopened one week or all at once
+- Reminder emails before each booking, timing set in Settings (or off)
+- Member import: paste a list from a spreadsheet, check it, then invite everyone in one go
+- Invite and reset emails worded for both cases, and links that last three days instead of one hour
+- Clear empty states when no facilities exist yet
+- Schedule side panel stays next to the grid on desktop and opens as a sheet on a phone
+
 ## 1.1.0 - 2026-12-07
 
 New member and admin design.

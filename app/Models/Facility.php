@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,6 +14,17 @@ class Facility extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return ['archived_at' => 'datetime'];
+    }
+
+    /** Facilities members can see and book. Archived ones keep their history. */
+    public function scopeActive(Builder $query): void
+    {
+        $query->whereNull('archived_at')->orderBy('sort')->orderBy('id');
+    }
 
     public function resources(): HasMany
     {

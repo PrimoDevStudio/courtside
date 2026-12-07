@@ -8,3 +8,6 @@ Schedule::call(fn () => app(Waitlist::class)->expireOffers())->everyMinute()->na
 
 // Public demo only: start from the seeded estate every night.
 Schedule::command('demo:reset')->dailyAt('03:00')->when(fn () => config('app.demo'));
+
+// Reminder emails ahead of each booking; the window is set under Admin > Settings.
+Schedule::command('bookings:remind')->everyFifteenMinutes()->withoutOverlapping()->skip(fn () => config('app.demo'));

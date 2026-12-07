@@ -77,7 +77,7 @@ class MyBookings extends Component
 
         $upcoming = $user->bookings()->upcoming()->with('resource.facility')->orderBy('starts_at')->get();
 
-        $usage = Facility::orderBy('sort')->get()->map(fn (Facility $f) => [
+        $usage = Facility::active()->get()->map(fn (Facility $f) => [
             'facility' => $f,
             'active' => $rules->activeCount($user, $f),
             'peak' => $rules->peakCountInWeek($user, $f, now()),

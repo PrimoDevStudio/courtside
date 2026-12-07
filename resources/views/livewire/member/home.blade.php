@@ -98,6 +98,16 @@
         </section>
     </div>
 
+    @if ($facilities->isEmpty())
+        <section class="panel p-8 text-center text-muted">
+            @if ($user->isAdmin())
+                No facilities yet. <a href="{{ route('admin.facilities') }}" class="text-ink underline underline-offset-2">Add your pool, courts or rooms</a> to open bookings.
+            @else
+                The estate office is still setting up facilities. Check back soon.
+            @endif
+        </section>
+    @endif
+
     <div class="grid gap-5 md:grid-cols-3">
         @foreach ($facilities as $f)
             <a href="{{ route('book', ['f' => $f['facility']->id]) }}" class="panel p-6 flex items-center justify-between gap-4 group hover:border-[#cfc7b8] transition-colors" wire:key="f-{{ $f['facility']->id }}">

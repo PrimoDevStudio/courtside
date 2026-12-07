@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\Rules;
+use App\Livewire\Admin\Facilities;
 use App\Livewire\Admin\Schedule;
 use App\Livewire\Member\BookCourt;
 use App\Livewire\Member\Home;
@@ -177,7 +177,7 @@ class ScreensTest extends TestCase
 
     public function test_admin_updates_rules(): void
     {
-        Livewire::actingAs($this->admin())->test(Rules::class)
+        Livewire::actingAs($this->admin())->test(Facilities::class)
             ->set('form.max_peak_per_week', 4)
             ->set('form.peak_starts', '18:00')
             ->set('hours.0.open', false)

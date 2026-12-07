@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Facility;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Settings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
@@ -20,6 +21,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        Settings::put([
+            'estate_name' => config('courtside.site_name'),
+            'contact_email' => 'office@example.com',
+            'office_hours' => 'Weekdays 08:00 to 17:00',
+            'house_rules' => 'Cancel early so someone else can use the slot. Late cancellations count as no-shows.',
+        ]);
+
         $pool = Facility::create([
             'name' => 'Pool', 'slug' => 'pool', 'slot_minutes' => 45, 'sort' => 1,
             'peak_starts' => '17:00', 'peak_ends' => '19:30', 'max_active_per_member' => 3, 'max_peak_per_week' => 2,

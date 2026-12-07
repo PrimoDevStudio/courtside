@@ -36,13 +36,13 @@ class BookCourt extends Component
 
     public function mount(): void
     {
-        $this->facilityId ??= Facility::orderBy('sort')->value('id');
+        $this->facilityId ??= Facility::active()->value('id');
         $this->date = $this->date ?: today()->toDateString();
     }
 
     public function facility(): Facility
     {
-        return Facility::with('openingHours')->findOrFail($this->facilityId);
+        return Facility::active()->with('openingHours')->findOrFail($this->facilityId);
     }
 
     public function day(): Carbon
@@ -126,6 +126,10 @@ class BookCourt extends Component
 
     public function render(Availability $availability, BookingRules $rules)
     {
+        if (! $this->facilityId) {
+            return view('livewire.empty-facilities', ['admin' => auth()->user()->isAdmin()])->title('Book');
+        }
+
         $facility = $this->facility();
         $day = $this->day();
         $user = auth()->user();
@@ -152,7 +156,7 @@ class BookCourt extends Component
             'active' => $rules->activeCount($user, $facility),
             'paused' => $rules->pausedUntil($user, $facility),
             'facility' => $facility,
-            'facilities' => Facility::orderBy('sort')->get(),
+            'facilities' => Facility::active()->get(),
             'grid' => $availability->grid($facility, $day, $user),
             'day' => $day,
             'canGoBack' => $day->gt(today()),

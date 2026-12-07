@@ -27,7 +27,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', Admin\Schedule::class)->name('schedule');
         Route::get('/members', Admin\Members::class)->name('members');
-        Route::get('/rules', Admin\Rules::class)->name('rules');
+        Route::get('/facilities', Admin\Facilities::class)->name('facilities');
+        Route::get('/settings', Admin\Settings::class)->name('settings');
+        Route::redirect('/rules', '/admin/facilities');
         Route::get('/export', ExportController::class)->name('export');
     });
 });
