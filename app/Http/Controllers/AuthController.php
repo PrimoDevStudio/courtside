@@ -33,6 +33,22 @@ class AuthController extends Controller
         return redirect()->intended(Auth::user()->isAdmin() ? route('admin.schedule') : route('home'));
     }
 
+    /**
+     * Public demo only: drop visitors straight into the app as the demo
+     * resident or the estate office, without typing the shared password.
+     */
+    public function demo(Request $request, string $as)
+    {
+        abort_unless(config('app.demo'), 404);
+
+        $user = User::where('email', $as === 'admin' ? 'admin@example.com' : 'member@example.com')->firstOrFail();
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route($user->isAdmin() ? 'admin.schedule' : 'home');
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();

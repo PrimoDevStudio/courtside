@@ -124,7 +124,7 @@ The `Dockerfile` builds a single container (FrankenPHP, SQLite) that runs migrat
 3. Set `APP_KEY` (from `php artisan key:generate --show`) and `APP_URL`.
 4. Generate a domain or add your own.
 
-Set `DEMO_MODE=true` for a public demo: the login page shows the demo accounts, and the data is wiped and reseeded on every start and at 03:00 each night. Outgoing mail goes to the log in the container, so invites and reset emails never leave it.
+Set `DEMO_MODE=true` for a public demo: visitors go straight in as the demo resident, the login page offers one-click entry as a resident or the estate office, a header link switches between the two, and the data is wiped and reseeded on every start and at 03:00 each night. Outgoing mail goes to the log in the container, so invites and reset emails never leave it.
 
 ## Tests
 

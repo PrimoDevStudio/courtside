@@ -23,6 +23,23 @@ class ScreensTest extends TestCase
         $this->get('/login')->assertOk()->assertSee('Log in');
     }
 
+    public function test_demo_mode_skips_the_login(): void
+    {
+        $this->get('/demo/member')->assertNotFound();
+
+        config(['app.demo' => true]);
+        $member = $this->member(['email' => 'member@example.com']);
+        $admin = $this->member(['email' => 'admin@example.com', 'role' => 'admin']);
+
+        $this->get('/')->assertRedirect(route('demo', 'member'));
+        $this->get('/demo/member')->assertRedirect(route('home'));
+        $this->assertAuthenticatedAs($member);
+
+        $this->get('/demo/admin')->assertRedirect(route('admin.schedule'));
+        $this->assertAuthenticatedAs($admin);
+        $this->get('/admin')->assertOk()->assertSee('View as a resident');
+    }
+
     public function test_members_cannot_open_admin_pages(): void
     {
         $this->actingAs($this->member())->get('/admin')->assertForbidden();

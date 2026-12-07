@@ -10,6 +10,7 @@ New member and admin design.
 - My bookings split into upcoming and past tabs, with attendance history
 - Admin schedule shows occupancy, peak occupancy, closed slots and waitlist counts for the day
 - Shared header, phone bottom navigation and footer across member and admin pages
+- Demo mode skips the login: visitors land in the resident view and can switch to the estate office from the header
 - Demo data: weekly classes and a few weeks of history for the demo member
 
 ## 1.0.0 - 2026-12-06

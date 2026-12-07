@@ -15,6 +15,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.update');
 });
 
+Route::get('/demo/{as}', [AuthController::class, 'demo'])->whereIn('as', ['member', 'admin'])->middleware('throttle:30,1')->name('demo');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 

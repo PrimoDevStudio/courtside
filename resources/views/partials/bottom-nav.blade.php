@@ -15,12 +15,19 @@
                 {{ $label }}
             </a>
         @endforeach
+        @if (config('app.demo'))
+            <a href="{{ route('demo', auth()->user()->isAdmin() ? 'member' : 'admin') }}" class="flex flex-col items-center gap-1 pt-2.5 pb-2 text-[12px] text-muted border-t-2 border-transparent -mt-px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12"/></svg>
+                {{ auth()->user()->isAdmin() ? 'Resident' : 'Office' }}
+            </a>
+        @else
         <form method="POST" action="{{ route('logout') }}" class="contents">
-            @csrf
-            <button type="submit" class="flex flex-col items-center gap-1 pt-2.5 pb-2 text-[12px] text-muted border-t-2 border-transparent -mt-px">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9"/></svg>
-                Log out
-            </button>
-        </form>
+                @csrf
+                <button type="submit" class="flex flex-col items-center gap-1 pt-2.5 pb-2 text-[12px] text-muted border-t-2 border-transparent -mt-px">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    Log out
+                </button>
+            </form>
+        @endif
     </div>
 </nav>
