@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 - 2026-12-07
+
+New member and admin design.
+
+- Member home page: next session with cancel, monthly sessions and time booked, today's availability per facility
+- Booking page with a week strip, an "only free slots" filter, a legend and a side panel on desktop
+- Closure reasons (aqua class, coaching) and admin booking labels shown on the member grid
+- My bookings split into upcoming and past tabs, with attendance history
+- Admin schedule shows occupancy, peak occupancy, closed slots and waitlist counts for the day
+- Shared header, phone bottom navigation and footer across member and admin pages
+- Demo data: weekly classes and a few weeks of history for the demo member
+
 ## 1.0.0 - 2026-12-06
 
 First release.

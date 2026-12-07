@@ -23,6 +23,9 @@ class BookCourt extends Component
     #[Url(as: 'd')]
     public string $date = '';
 
+    #[Url(as: 'free')]
+    public bool $onlyFree = false;
+
     public ?int $resourceId = null;
 
     public ?string $time = null;
@@ -53,6 +56,18 @@ class BookCourt extends Component
         $last = today()->addDays($this->facility()->booking_window_days);
 
         if ($target->lt(today()) || $target->gt($last)) {
+            return;
+        }
+
+        $this->date = $target->toDateString();
+        $this->clearSelection();
+    }
+
+    public function pickDay(string $date): void
+    {
+        $target = Carbon::parse($date)->startOfDay();
+
+        if ($target->lt(today()) || $target->gt(today()->addDays($this->facility()->booking_window_days))) {
             return;
         }
 
@@ -123,7 +138,19 @@ class BookCourt extends Component
             $peakLeft = max(0, $facility->max_peak_per_week - $rules->peakCountInWeek($user, $facility, $day));
         }
 
+        $days = collect(range(0, $facility->booking_window_days))
+            ->map(fn ($i) => today()->addDays($i))
+            ->map(fn ($d) => ['date' => $d, 'open' => $facility->hoursOn($d) !== null]);
+
+        $nextHere = $user->bookings()->upcoming()->with('resource')
+            ->whereHas('resource', fn ($q) => $q->where('facility_id', $facility->id))
+            ->orderBy('starts_at')->first();
+
         return view('livewire.member.book-court', [
+            'days' => $days,
+            'nextHere' => $nextHere,
+            'active' => $rules->activeCount($user, $facility),
+            'paused' => $rules->pausedUntil($user, $facility),
             'facility' => $facility,
             'facilities' => Facility::orderBy('sort')->get(),
             'grid' => $availability->grid($facility, $day, $user),

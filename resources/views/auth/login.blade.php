@@ -2,9 +2,13 @@
 
 @section('content')
 <form method="POST" action="{{ url('/login') }}" class="flex flex-col gap-4">
+    <div>
+        <h1 class="text-[30px]">Resident login</h1>
+        <p class="text-sm text-muted mt-1.5">Book lanes and courts, and see everything you have booked.</p>
+    </div>
     @csrf
     @if (config('app.demo'))
-        <div class="rounded-lg bg-club-soft px-3.5 py-3 text-sm">
+        <div class="notice">
             <p class="font-semibold">This is a public demo. Data resets every night.</p>
             <p class="mt-1">Admin: <span class="font-mono">admin@example.com</span>, member: <span class="font-mono">member@example.com</span>. Password <span class="font-mono">password</span> for both.</p>
         </div>

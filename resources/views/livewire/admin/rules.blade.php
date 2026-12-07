@@ -1,6 +1,6 @@
-<div class="p-7 max-md:p-4 flex flex-col gap-5 max-w-3xl">
+<div class="shell py-8 md:py-10 flex flex-col gap-5"><div class="flex flex-col gap-5">
     <div class="flex flex-wrap justify-between items-center gap-3">
-        <h1 class="font-display text-[26px] font-semibold">Booking rules</h1>
+        <h1 class="text-[38px]">Booking rules</h1>
         @if ($facilities->count() > 1)
             <div>
                 <label for="facility" class="sr-only">Facility</label>
@@ -13,7 +13,7 @@
 
     @if ($notice)<p class="notice" role="status">{{ $notice }}</p>@endif
 
-    <form wire:submit="save" class="flex flex-col gap-5">
+    <form wire:submit="save" class="grid gap-5 lg:grid-cols-2 items-start">
         @php($field = fn ($key, $label, $hint = null, $type = 'number') => compact('key', 'label', 'hint', 'type'))
 
         @foreach ([
@@ -39,7 +39,7 @@
             ],
         ] as $section => $fields)
             <section class="card p-5 flex flex-col gap-4">
-                <h2 class="font-display font-semibold text-lg">{{ $section }}</h2>
+                <h2 class="text-[24px]">{{ $section }}</h2>
                 <div class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
                     @foreach ($fields as $f)
                         <div class="flex flex-col gap-1.5">
@@ -53,11 +53,12 @@
             </section>
         @endforeach
 
-        <section class="card p-5 flex flex-col gap-3">
-            <h2 class="font-display font-semibold text-lg">Opening hours</h2>
+        <section class="card p-5 flex flex-col gap-3 lg:col-span-2">
+            <h2 class="text-[24px]">Opening hours</h2>
+            <div class="grid gap-3 lg:grid-cols-2 lg:gap-x-10">
             @foreach ($days as $i => $name)
                 <div class="grid grid-cols-[130px_1fr_1fr] gap-3 items-center max-sm:grid-cols-[1fr_1fr]" wire:key="day-{{ $i }}">
-                    <label class="flex items-center gap-2 max-sm:col-span-2"><input type="checkbox" wire:model.live="hours.{{ $i }}.open" class="size-4 accent-club"> {{ $name }}</label>
+                    <label class="flex items-center gap-2 max-sm:col-span-2"><input type="checkbox" wire:model.live="hours.{{ $i }}.open" class="size-4 accent-[#96753f]"> {{ $name }}</label>
                     @if ($hours[$i]['open'])
                         <input type="time" wire:model="hours.{{ $i }}.opens_at" class="input" aria-label="{{ $name }} opens">
                         <input type="time" wire:model="hours.{{ $i }}.closes_at" class="input" aria-label="{{ $name }} closes">
@@ -66,8 +67,10 @@
                     @endif
                 </div>
             @endforeach
+            </div>
         </section>
 
-        <div><button type="submit" class="btn-primary">Save rules</button></div>
+        <div class="lg:col-span-2"><button type="submit" class="btn-primary">Save rules</button></div>
     </form>
+</div>
 </div>

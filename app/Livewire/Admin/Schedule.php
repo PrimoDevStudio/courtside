@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Models\Facility;
 use App\Models\Resource;
 use App\Models\User;
+use App\Models\WaitlistEntry;
 use App\Services\Availability;
 use App\Services\BookingService;
 use Illuminate\Support\Carbon;
@@ -146,6 +147,20 @@ class Schedule extends Component
         $dayBookings = Booking::confirmed()->whereIn('resource_id', $grid['resources']->pluck('id'))
             ->whereDate('starts_at', $day)->count();
 
+        $cells = collect($grid['rows'])->flatMap(fn ($r) => collect($r['cells'])->map(fn ($c) => $c + ['peak' => $r['peak']]));
+        $bookable = $cells->where('state', '!=', Availability::BLOCKED);
+        $filled = $bookable->filter(fn ($c) => $c['booking'] !== null);
+        $peakCells = $bookable->where('peak', true);
+        $percent = fn ($part, $whole) => $whole->count() ? (int) round($part->count() / $whole->count() * 100) : 0;
+
+        $stats = [
+            ['Bookings', $dayBookings],
+            ['Occupancy', $percent($filled, $bookable).'%'],
+            ['Peak occupancy', $peakCells->count() ? $percent($peakCells->filter(fn ($c) => $c['booking'] !== null), $peakCells).'%' : 'No peak'],
+            ['Closed slots', $cells->where('state', Availability::BLOCKED)->count()],
+            ['On waitlist', WaitlistEntry::where('facility_id', $facility->id)->where('status', WaitlistEntry::WAITING)->whereDate('starts_at', $day)->count()],
+        ];
+
         $selected = $this->bookingId ? Booking::with(['user.unit', 'resource'])->find($this->bookingId) : null;
         $cellResource = $this->cell ? Resource::find(explode('|', $this->cell)[0]) : null;
 
@@ -155,6 +170,7 @@ class Schedule extends Component
             'grid' => $grid,
             'day' => $day,
             'dayBookings' => $dayBookings,
+            'stats' => $stats,
             'selected' => $selected,
             'cellResource' => $cellResource,
             'cellTime' => $this->cell ? explode('|', $this->cell)[1] : null,

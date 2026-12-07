@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\Admin\Rules;
 use App\Livewire\Admin\Schedule;
 use App\Livewire\Member\BookCourt;
+use App\Livewire\Member\Home;
 use App\Livewire\Member\MyBookings;
 use App\Models\Block;
 use App\Models\WaitlistEntry;
@@ -33,7 +34,7 @@ class ScreensTest extends TestCase
         $user = $this->member(['email' => 'kirsten@example.com']);
 
         $this->post('/login', ['email' => 'kirsten@example.com', 'password' => 'wrong'])->assertSessionHasErrors('email');
-        $this->post('/login', ['email' => 'kirsten@example.com', 'password' => 'password'])->assertRedirect(route('book'));
+        $this->post('/login', ['email' => 'kirsten@example.com', 'password' => 'password'])->assertRedirect(route('home'));
         $this->assertAuthenticatedAs($user);
 
         $this->post('/logout')->assertRedirect('/login');
@@ -71,6 +72,31 @@ class ScreensTest extends TestCase
         $this->assertSame(1, $user->bookings()->confirmed()->count());
     }
 
+    public function test_home_shows_the_next_session_and_cancels_it(): void
+    {
+        $user = $this->member();
+        app(BookingService::class)->book($user, $this->courtA, today()->setTime(17, 15));
+
+        Livewire::actingAs($user)->test(Home::class)
+            ->assertSee('Your next session')
+            ->assertSee('Squash, Court A')
+            ->assertSee('Sessions')
+            ->set('confirmingCancel', true)
+            ->call('cancelNext')
+            ->assertSee('Cancelled');
+
+        $this->assertSame(0, $user->bookings()->confirmed()->count());
+    }
+
+    public function test_day_picker_stays_inside_the_booking_window(): void
+    {
+        $component = Livewire::actingAs($this->member())->test(BookCourt::class);
+
+        $component->call('pickDay', today()->addDays(2)->toDateString())->assertSet('date', today()->addDays(2)->toDateString());
+        $component->call('pickDay', today()->subDay()->toDateString())->assertSet('date', today()->addDays(2)->toDateString());
+        $component->call('pickDay', today()->addDays(60)->toDateString())->assertSet('date', today()->addDays(2)->toDateString());
+    }
+
     public function test_refusals_are_shown_to_the_member(): void
     {
         app(BookingService::class)->book($this->member(), $this->courtA, $this->at('17:15'));
@@ -105,7 +131,7 @@ class ScreensTest extends TestCase
         app(BookingService::class)->cancel($theirs);
 
         Livewire::actingAs($user)->test(MyBookings::class)
-            ->assertSee('A court opened up')
+            ->assertSee('A slot opened up')
             ->assertSee('Free to cancel until 15:15')
             ->call('accept', $entry->id)
             ->assertSee("It's yours: Court B at 19:30");

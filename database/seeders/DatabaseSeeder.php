@@ -75,10 +75,10 @@ class DatabaseSeeder extends Seeder
         };
 
         // Fixed bookings so the member account always has something to show.
-        $book($users[0], $lanes[2], '07:00', null, 1);
+        $book($users[0], $lanes[2], '07:30', null, 1);
         $book($users[0], $courtB, '18:00', null, 2);
-        $book($admin, $lanes[3], '07:00', 'Swim squad', 1);
-        $book($admin, $lanes[3], '07:45', 'Swim squad', 1);
+        $book($admin, $lanes[3], '06:00', 'Swim squad', 1);
+        $book($admin, $lanes[3], '06:45', 'Swim squad', 1);
 
         foreach ([0, 1] as $offset) {
             Block::create([
@@ -87,11 +87,54 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        // Regular classes run by the office, so the grid shows reserved time as well as bookings.
+        $block = fn ($resource, int $day, string $from, string $to, string $reason) => Block::create([
+            'resource_id' => $resource->id, 'created_by' => $admin->id, 'reason' => $reason,
+            'starts_at' => Carbon::parse(today()->addDays($day)->toDateString().' '.$from),
+            'ends_at' => Carbon::parse(today()->addDays($day)->toDateString().' '.$to),
+        ]);
+
+        foreach (range(0, 7) as $day) {
+            $weekday = today()->addDays($day)->dayOfWeek;
+            if (in_array($weekday, [1, 3, 5])) {
+                $block($lanes[2], $day, '09:00', '10:30', 'Aqua class');
+                $block($lanes[3], $day, '09:00', '10:30', 'Aqua class');
+            }
+            if (in_array($weekday, [2, 4])) {
+                $block($lanes[0], $day, '15:00', '16:30', 'Swim school');
+                $block($courtA, $day, '16:30', '18:00', 'Junior coaching');
+            }
+            if ($weekday === 6) {
+                $block($tennis->resources()->first(), $day, '08:00', '10:00', 'Club social');
+            }
+        }
+
+        // Some history for the demo member, so the home page and past tab have something to show.
+        $history = [
+            [-3, $lanes[1], '06:45', Booking::CONFIRMED], [-5, $courtB, '18:00', Booking::CONFIRMED],
+            [-7, $lanes[2], '07:30', Booking::CONFIRMED], [-9, $lanes[1], '06:45', Booking::CANCELLED],
+            [-12, $courtA, '17:15', Booking::CONFIRMED], [-14, $lanes[0], '06:00', Booking::CONFIRMED],
+            [-17, $lanes[2], '07:30', Booking::NO_SHOW], [-20, $courtB, '18:00', Booking::CONFIRMED],
+            [-24, $lanes[1], '06:45', Booking::CONFIRMED], [-27, $lanes[2], '07:30', Booking::CONFIRMED],
+            [-31, $courtA, '17:15', Booking::LATE_CANCELLED], [-34, $lanes[1], '06:45', Booking::CONFIRMED],
+            [-38, $lanes[0], '06:00', Booking::CONFIRMED],
+        ];
+        foreach ($history as [$offset, $resource, $time, $status]) {
+            $start = Carbon::parse(today()->addDays($offset)->toDateString().' '.$time);
+            Booking::create([
+                'resource_id' => $resource->id, 'user_id' => $users[0]->id,
+                'starts_at' => $start, 'ends_at' => $start->copy()->addMinutes($resource->facility->slot_minutes),
+                'is_peak' => $resource->facility->isPeak($start), 'status' => $status,
+                'cancelled_at' => in_array($status, [Booking::CANCELLED, Booking::LATE_CANCELLED]) ? $start->copy()->subHours(3) : null,
+            ]);
+        }
+
         // Repeatable random spread for the next few days: busy evenings, quiet middays.
         mt_srand(14);
         $members = $users->slice(1)->values();
         $resources = $pool->resources()->get()->merge($squash->resources()->get())->merge($tennis->resources()->get());
 
+        $perFacility = [];
         foreach (range(0, 3) as $day) {
             $taken = [];
             foreach ($resources as $resource) {
@@ -108,10 +151,12 @@ class DatabaseSeeder extends Seeder
                     }
                     $user = $members[mt_rand(0, $members->count() - 1)];
                     $key = $user->id.'@'.$slot->format('Y-m-d H:i');
-                    if (isset($taken[$key])) {
+                    $held = $user->id.'#'.$facility->id;
+                    if (isset($taken[$key]) || ($perFacility[$held] ?? 0) >= $facility->max_active_per_member) {
                         continue;
                     }
                     $taken[$key] = true;
+                    $perFacility[$held] = ($perFacility[$held] ?? 0) + 1;
                     $book($user, $resource, $slot->format('H:i'), null, $day);
                 }
             }

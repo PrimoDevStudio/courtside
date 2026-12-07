@@ -30,7 +30,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(Auth::user()->isAdmin() ? route('admin.schedule') : route('book'));
+        return redirect()->intended(Auth::user()->isAdmin() ? route('admin.schedule') : route('home'));
     }
 
     public function logout(Request $request)

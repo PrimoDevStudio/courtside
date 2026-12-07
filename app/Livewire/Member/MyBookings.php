@@ -10,11 +10,15 @@ use App\Services\BookingRules;
 use App\Services\BookingService;
 use App\Services\Waitlist;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
 class MyBookings extends Component
 {
+    #[Url]
+    public string $tab = 'upcoming';
+
     public ?string $notice = null;
 
     public ?string $error = null;
@@ -82,7 +86,7 @@ class MyBookings extends Component
 
         $past = $user->bookings()->with('resource')
             ->where(fn ($q) => $q->where('starts_at', '<', now())->orWhere('status', '!=', Booking::CONFIRMED))
-            ->latest('starts_at')->limit(5)->get();
+            ->latest('starts_at')->limit(30)->get();
 
         return view('livewire.member.my-bookings', compact('offers', 'waiting', 'upcoming', 'usage', 'past'))
             ->title('My bookings');

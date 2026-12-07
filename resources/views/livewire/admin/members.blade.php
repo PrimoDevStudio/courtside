@@ -1,6 +1,6 @@
-<div class="p-7 max-md:p-4 flex flex-col gap-5">
+<div class="shell py-8 md:py-10 flex flex-col gap-5">
     <div class="flex flex-wrap justify-between items-center gap-3">
-        <h1 class="font-display text-[26px] font-semibold">Members</h1>
+        <h1 class="text-[38px]">Members</h1>
         <div class="w-72 max-sm:w-full">
             <label for="search" class="sr-only">Search members</label>
             <input id="search" wire:model.live.debounce.300ms="search" class="input" placeholder="Search name, email or unit">
@@ -10,7 +10,7 @@
     @if ($notice)<p class="notice" role="status">{{ $notice }}</p>@endif
 
     <form wire:submit="invite" class="card p-5 flex flex-col gap-4">
-        <h2 class="font-display font-semibold text-lg">Invite a member</h2>
+        <h2 class="text-[24px]">Invite a member</h2>
         <div class="grid grid-cols-[1.2fr_1.5fr_0.7fr_0.8fr_auto] gap-3 items-end max-lg:grid-cols-2 max-sm:grid-cols-1">
             <div class="flex flex-col gap-1.5"><label for="name" class="label">Name</label><input id="name" wire:model="name" class="input">@error('name')<span class="text-xs text-[#9b2c2c]">{{ $message }}</span>@enderror</div>
             <div class="flex flex-col gap-1.5"><label for="email" class="label">Email</label><input id="email" type="email" wire:model="email" class="input">@error('email')<span class="text-xs text-[#9b2c2c]">{{ $message }}</span>@enderror</div>

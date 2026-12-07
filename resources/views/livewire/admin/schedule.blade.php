@@ -1,8 +1,8 @@
-<div class="p-7 max-md:p-4 flex flex-col gap-5">
+<div class="shell py-8 md:py-10 flex flex-col gap-5">
     <div class="flex flex-wrap gap-3 items-center justify-between">
         <div>
-            <h1 class="font-display text-[26px] font-semibold">{{ $day->format('l j F') }}</h1>
-            <p class="text-muted text-[13.5px] mt-1">{{ $dayBookings }} {{ Str::plural('booking', $dayBookings) }} at {{ $facility->name }}</p>
+            <h1 class="text-[38px]">{{ $day->format('l j F') }}</h1>
+            <p class="text-muted text-[13.5px] mt-1">{{ $facility->name }} schedule{{ $day->isToday() ? ', today' : '' }}</p>
         </div>
         <div class="flex flex-wrap gap-2 items-center">
             @if ($facilities->count() > 1)
@@ -16,6 +16,15 @@
             <button type="button" wire:click="shiftDay(-1)" class="btn h-10 w-10 px-0" aria-label="Previous day">‹</button>
             <button type="button" wire:click="shiftDay(1)" class="btn h-10 w-10 px-0" aria-label="Next day">›</button>
         </div>
+    </div>
+
+    <div class="panel grid grid-cols-2 sm:grid-cols-5">
+        @foreach ($stats as [$label, $value])
+            <div class="px-5 py-4 {{ $loop->first ? '' : 'sm:border-l' }} border-line max-sm:[&:nth-child(n+3)]:border-t">
+                <div class="kicker">{{ $label }}</div>
+                <div class="mt-1 font-display text-[30px] font-semibold leading-none">{{ $value }}</div>
+            </div>
+        @endforeach
     </div>
 
     @if ($notice)<p class="notice" role="status">{{ $notice }}</p>@endif
@@ -40,14 +49,14 @@
                     @foreach ($row['cells'] as $cell)
                         <div class="p-1.5 border-l border-b border-[#eef0ee]" wire:key="c-{{ $cell['resource']->id }}-{{ $t }}">
                             @if ($cell['state'] === 'blocked')
-                                <div class="h-[52px] rounded-md bg-fill text-muted p-2 flex justify-between items-start gap-1">
+                                <div class="h-[52px] rounded-[3px] bg-class text-class-ink p-2 flex justify-between items-start gap-1">
                                     <span>{{ $cell['block']->reason }}</span>
                                     <button type="button" wire:click="unblock({{ $cell['block']->id }})" class="text-xs underline" aria-label="Remove block on {{ $cell['resource']->name }}">Open</button>
                                 </div>
                             @elseif ($cell['booking'])
                                 @php($b = $cell['booking'])
                                 <button type="button" wire:click="openBooking({{ $b->id }})"
-                                    @class(['h-[52px] w-full rounded-md p-2 text-left', 'bg-club text-white' => $bookingId === $b->id, 'bg-club-soft hover:bg-[#dcebe2]' => $bookingId !== $b->id])>
+                                    @class(['h-[52px] w-full rounded-[3px] p-2 text-left', 'bg-ink text-white' => $bookingId === $b->id, 'bg-taken border border-[#efe4d2] hover:border-club-line' => $bookingId !== $b->id])>
                                     <div class="font-semibold truncate">{{ $b->label ?? $b->user->name }}</div>
                                     <div @class(['truncate', 'opacity-85' => $bookingId === $b->id, 'text-muted' => $bookingId !== $b->id])>
                                         {{ $b->label ? 'Admin booking' : ($b->user->unit ? 'Unit '.$b->user->unit->name : $b->user->email) }}{{ $b->is_peak ? ', peak' : '' }}
@@ -55,7 +64,7 @@
                                 </button>
                             @elseif ($cell['state'] === 'free')
                                 <button type="button" wire:click="openCell({{ $cell['resource']->id }}, '{{ $t }}')" aria-label="Add booking on {{ $cell['resource']->name }} at {{ $t }}"
-                                    @class(['h-[52px] w-full rounded-md hover:bg-fill', 'ring-2 ring-club' => $this->cell === $cell['resource']->id.'|'.$t])></button>
+                                    @class(['h-[52px] w-full rounded-[3px] border border-dashed border-transparent hover:border-free-line hover:bg-free', 'ring-2 ring-club' => $this->cell === $cell['resource']->id.'|'.$t])></button>
                             @else
                                 <div class="h-[52px]"></div>
                             @endif
@@ -70,7 +79,7 @@
     @if ($cellResource)
         <section class="card p-5 flex flex-col gap-4 max-w-2xl" aria-label="New booking">
             <div class="flex justify-between items-center">
-                <h2 class="font-display font-semibold text-lg">{{ $cellResource->name }}, {{ $cellTime }}</h2>
+                <h2 class="text-[24px]">{{ $cellResource->name }}, {{ $cellTime }}</h2>
                 <button type="button" wire:click="closePanel" class="text-sm text-muted">Close</button>
             </div>
             @if ($error)<p class="error" role="alert">{{ $error }}</p>@endif
@@ -105,7 +114,7 @@
     @if ($selected)
         <section class="card p-5 flex flex-col gap-3 max-w-2xl" aria-label="Booking details">
             <div class="flex justify-between items-center">
-                <h2 class="font-display font-semibold text-lg">{{ $selected->label ?? $selected->user->name }}</h2>
+                <h2 class="text-[24px]">{{ $selected->label ?? $selected->user->name }}</h2>
                 <button type="button" wire:click="closePanel" class="text-sm text-muted">Close</button>
             </div>
             <p class="text-muted text-sm">

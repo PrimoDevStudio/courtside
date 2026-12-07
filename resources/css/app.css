@@ -6,44 +6,71 @@
 
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
 
-    --color-club: #1d4d36;
-    --color-club-dark: #123323;
-    --color-club-soft: #eaf2ed;
-    --color-club-line: #cfe0d6;
-    --color-ink: #1b1f1d;
-    --color-muted: #5b625e;
-    --color-faint: #8a918d;
-    --color-line: #e6e8e6;
-    --color-fill: #f1f3f1;
-    --color-page: #f6f7f6;
+    /* Brass accent. The "club" names are kept so admin views pick up the palette. */
+    --color-club: #96753f;
+    --color-club-dark: #7c602f;
+    --color-club-soft: #f7f0e3;
+    --color-club-line: #e3d4b8;
+
+    --color-ink: #1c1a17;
+    --color-muted: #6c675f;
+    --color-faint: #9a948a;
+    --color-line: #e5e0d6;
+    --color-fill: #f2eee6;
+    --color-page: #f4f0e8;
+
+    --color-free: #e4efe8;
+    --color-free-ink: #2e5b48;
+    --color-free-line: #c9ddd1;
+    --color-taken: #f6efe4;
+    --color-taken-ink: #8a6a3c;
+    --color-class: #e7e4de;
+    --color-class-ink: #77726a;
 }
 
 @layer base {
-    body { @apply bg-white text-ink font-sans antialiased; }
-    h1, h2, h3 { @apply font-display; }
+    body { @apply bg-page text-ink font-sans antialiased; }
+    h1, h2, h3 { @apply font-display font-semibold tracking-[0.005em] leading-[1.05]; }
+    .font-display, h1, h2, h3 { font-variant-numeric: lining-nums; }
     :focus-visible { outline: 2px solid var(--color-club); outline-offset: 2px; }
 }
 
+@utility shell {
+    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8;
+}
+
+@utility panel {
+    @apply bg-white border border-line rounded-[3px];
+}
+
+@utility kicker {
+    @apply text-[13px] tracking-[0.16em] text-muted font-medium;
+}
+
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-[#dde0dd] bg-white text-ink font-medium hover:border-[#c5cac6] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[3px] border border-line bg-white text-ink font-medium text-[14.5px] hover:border-[#cfc7b8] disabled:opacity-50 transition-colors;
 }
 
 @utility btn-primary {
-    @apply btn bg-club border-club text-white hover:bg-club-dark hover:border-club-dark;
+    @apply btn bg-ink border-ink text-white hover:bg-black hover:border-black;
 }
 
 @utility btn-dark {
     @apply btn bg-ink border-ink text-white hover:bg-black;
 }
 
+@utility btn-accent {
+    @apply btn border-club-line text-club-dark hover:border-club;
+}
+
 @utility btn-danger {
-    @apply btn border-[#e4c3c3] text-[#9b2c2c];
+    @apply btn border-[#e5c9c4] text-[#9a3b2f] hover:border-[#d6aaa2];
 }
 
 @utility input {
-    @apply h-11 w-full rounded-[10px] border border-[#dde0dd] bg-white px-3 text-ink;
+    @apply h-11 w-full rounded-[3px] border border-line bg-white px-3 text-ink focus:border-[#cfc7b8];
 }
 
 @utility label {
@@ -51,13 +78,17 @@
 }
 
 @utility card {
-    @apply bg-white border border-line rounded-[14px];
+    @apply panel;
 }
 
 @utility notice {
-    @apply rounded-[10px] bg-club-soft text-club px-4 py-3 text-sm;
+    @apply rounded-[3px] border border-club-line bg-club-soft text-club-dark px-4 py-3 text-sm;
 }
 
 @utility error {
-    @apply rounded-[10px] bg-[#fbecec] text-[#9b2c2c] px-4 py-3 text-sm;
+    @apply rounded-[3px] border border-[#ecd2cd] bg-[#fbf0ee] text-[#9a3b2f] px-4 py-3 text-sm;
+}
+
+@utility chip {
+    @apply inline-flex items-center h-7 px-2.5 rounded-[3px] border text-[12.5px] font-medium;
 }

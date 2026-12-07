@@ -18,7 +18,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/', Member\BookCourt::class)->name('book');
+    Route::get('/', Member\Home::class)->name('home');
+    Route::get('/book', Member\BookCourt::class)->name('book');
     Route::get('/bookings', Member\MyBookings::class)->name('bookings');
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {

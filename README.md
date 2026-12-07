@@ -8,8 +8,11 @@
 Self-hosted booking for shared pools, squash and tennis courts, padel and meeting rooms. Built for residential estates, small clubs and community schemes that currently run bookings through a group chat or a spreadsheet.
 
 <p>
-  <img src="docs/member.png" alt="Member booking grid on a phone" width="260">
-  <img src="docs/schedule.png" alt="Admin day schedule" width="560">
+  <img src="docs/home.png" alt="Member home with the next session, monthly stats and today's availability per facility" width="820">
+</p>
+<p>
+  <img src="docs/member.png" alt="Booking grid on a phone with a slot selected" width="260">
+  <img src="docs/schedule.png" alt="Admin day schedule with occupancy figures" width="560">
 </p>
 
 Laravel 13, Livewire 4, Tailwind 4. MIT licensed.
@@ -32,16 +35,19 @@ Before writing any code I read through club and estate managers' complaints abou
 
 **Members**
 
-- Day grid per facility with free, booked, yours and closed states; past slots are hidden
-- One-tap booking with the cancellation terms shown before confirming
+- Home page with the next session, this month's sessions and time booked against last month, and what is still free today at each facility
+- Week strip to jump between days in the booking window, with an "only free slots" filter
+- Grid per facility with available, taken, class or closed, yours and waitlist states, plus a legend; past slots are hidden
+- Booking panel that shows the cancellation terms and your weekly limits before you confirm
+- Works on a phone (bottom navigation, sticky confirm bar) and on a desktop (side panel)
 - Waitlist for full time slots, with an email offer and a hold period when a court frees up
-- My bookings: cancel, add to calendar (.ics), accept or pass on waitlist offers, see weekly usage
+- My bookings with upcoming and past tabs: cancel, add to calendar (.ics), accept or pass on waitlist offers, see weekly usage and attendance history
 
 **Admins**
 
-- Day schedule across every court in a facility
+- Day schedule across every court in a facility, with bookings, occupancy, peak occupancy, closed slots and waitlist counts
 - Book on behalf of a member or for a group (swim squad, coaching)
-- Close courts for maintenance over one or more slots
+- Close courts over one or more slots for classes, coaching or maintenance; the reason is shown to members on the grid
 - Cancel without penalising the member, mark no-shows
 - Edit slot length, changeover gaps, booking window, limits, peak hours, no-show rules and opening hours per facility
 - Invite members by email; members belong to a unit so the schedule shows who is who
